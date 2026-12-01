@@ -1,12 +1,12 @@
 using UnityEngine;
 using Radiation.Core.Particles;
-using Radiation.View; 
+using Radiation.View;
+using Radiation.Simulation.Authoring; 
 
 namespace Radiation.Simulation
 {
     public class SimulationDriver : MonoBehaviour
     {
-        
         public ParticleRenderer Renderer;
 
         private ParticleSimulation _simulation;
@@ -14,27 +14,30 @@ namespace Radiation.Simulation
 
         void Start()
         {
-            
             _simulation = new ParticleSimulation((uint)System.DateTime.Now.Ticks);
 
-            
             if (Renderer != null)
-            {
                 Renderer.Initialize(_simulation);
+
+            
+            var objectsOnScene = FindObjectsOfType<FieldObjectView>();
+
+            
+            foreach (var obj in objectsOnScene)
+            {
+                _simulation.AddObject(obj.CoreObject);
             }
         }
 
         void Update()
         {
-            
             _simulation.Tick(Time.deltaTime);
 
-            
             _logTimer += Time.deltaTime;
             if (_logTimer >= 1f)
             {
                 _logTimer = 0f;
-                Debug.Log($"Активных частиц в памяти: {_simulation.Particles.Count}");
+                Debug.Log($"Частиц: {_simulation.Particles.Count} | Преград: {_simulation.Objects.Count}");
             }
         }
     }
