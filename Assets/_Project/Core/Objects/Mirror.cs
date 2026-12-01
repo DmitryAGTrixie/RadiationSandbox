@@ -5,6 +5,8 @@ namespace Radiation.Core.Objects
     public class Mirror : FieldObject
     {
         
+        public float3 HitNormal { get; private set; }
+
         public override bool Intersect(float3 rayOrigin, float3 rayDir, float maxDistance, out float entryDistance, out float exitDistance)
         {
             entryDistance = 0f;
@@ -29,6 +31,16 @@ namespace Radiation.Core.Objects
             {
                 entryDistance = math.max(0, tNear);
                 exitDistance = tFar;
+
+                
+                float3 localNormal = float3.zero;
+                if (tNear == t1.x) localNormal = new float3(localDir.x < 0 ? 1 : -1, 0, 0);
+                else if (tNear == t1.y) localNormal = new float3(0, localDir.y < 0 ? 1 : -1, 0);
+                else localNormal = new float3(0, 0, localDir.z < 0 ? 1 : -1);
+
+                
+                HitNormal = math.mul(Rotation, localNormal);
+
                 return true;
             }
             return false;

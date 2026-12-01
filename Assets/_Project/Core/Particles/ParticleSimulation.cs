@@ -23,6 +23,7 @@ namespace Radiation.Core.Particles
         }
 
         public void SetEmitter(Emitter emitter) => _emitter = emitter;
+        public void SetEmitterPosition(float3 position) => _emitter.Position = position;
         public void AddObject(FieldObject obj) => Objects.Add(obj);
 
         public void Tick(float deltaTime)
@@ -63,7 +64,6 @@ namespace Radiation.Core.Particles
 
                 foreach (var obj in Objects)
                 {
-                    
                     if (obj.Intersect(p.Position, direction, distanceThisFrame, out float entry, out float exit))
                     {
                         if (obj is Blocker)
@@ -92,16 +92,17 @@ namespace Radiation.Core.Particles
                             
                             p.Position += direction * entry;
 
-                           
-                            float3 normal = new float3(0, 0, 1);
-
                             
-                            p.Velocity = mirror.Reflect(direction, normal) * math.length(p.Velocity);
+                            p.Velocity = mirror.Reflect(direction, mirror.HitNormal) * math.length(p.Velocity);
 
                             
                             p.Position += math.normalize(p.Velocity) * 0.01f;
 
-                            break; 
+                            break;
+                        }
+                        else if (obj is Dosimeter dosimeter)
+                        {
+                            dosimeter.AccumulatedDose += p.Energy * deltaTime;
                         }
                     }
                 }
