@@ -4,32 +4,52 @@ using Unity.Mathematics;
 
 namespace Radiation.Simulation.Authoring
 {
+    
+    public enum ObjectType
+    {
+        Blocker,    
+        Attenuator  
+    }
+
     public class FieldObjectView : MonoBehaviour
     {
-        
+        public ObjectType Type = ObjectType.Blocker;
         public Vector3 Size = new Vector3(1, 1, 1);
 
-        
+        [Header("Настройки для Attenuator (Бетона)")]
+        public float Density = 2.4f;          
+        public float AttenuationCoeff = 0.5f; 
+
         public FieldObject CoreObject { get; private set; }
 
         void Awake()
         {
             
-          
-            CoreObject = new Blocker
+            if (Type == ObjectType.Blocker)
             {
-                Size = new float3(Size.x, Size.y, Size.z)
-            };
+                CoreObject = new Blocker
+                {
+                    Size = new float3(Size.x, Size.y, Size.z)
+                };
+            }
+            else if (Type == ObjectType.Attenuator)
+            {
+                CoreObject = new Attenuator
+                {
+                    Size = new float3(Size.x, Size.y, Size.z),
+                    Density = this.Density,
+                    AttenuationCoeff = this.AttenuationCoeff
+                };
+            }
 
             SyncTransform();
         }
 
         void Update()
-        {       
+        {
             SyncTransform();
         }
 
-        
         private void SyncTransform()
         {
             if (CoreObject == null) return;
@@ -41,17 +61,18 @@ namespace Radiation.Simulation.Authoring
             CoreObject.Rotation = new quaternion(rot.x, rot.y, rot.z, rot.w);
         }
 
-        
         private void OnDrawGizmos()
         {
             
+            Color gizmoColor = Type == ObjectType.Blocker ? Color.red : Color.blue;
+
             Vector3 gizmoSize = Size * 1.01f;
 
-            Gizmos.color = new Color(1f, 0f, 0f, 0.3f); 
+            Gizmos.color = new Color(gizmoColor.r, gizmoColor.g, gizmoColor.b, 0.3f);
             Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
-            Gizmos.DrawWireCube(Vector3.zero, gizmoSize); 
+            Gizmos.DrawWireCube(Vector3.zero, gizmoSize);
 
-            Gizmos.color = new Color(1f, 0f, 0f, 0.1f); 
+            Gizmos.color = new Color(gizmoColor.r, gizmoColor.g, gizmoColor.b, 0.1f);
             Gizmos.DrawCube(Vector3.zero, gizmoSize);
         }
     }

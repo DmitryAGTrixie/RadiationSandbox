@@ -23,8 +23,6 @@ namespace Radiation.Core.Particles
         }
 
         public void SetEmitter(Emitter emitter) => _emitter = emitter;
-
-        
         public void AddObject(FieldObject obj) => Objects.Add(obj);
 
         public void Tick(float deltaTime)
@@ -60,27 +58,46 @@ namespace Radiation.Core.Particles
                     continue;
                 }
 
-                
-                float distance = math.length(p.Velocity * deltaTime);
+                float distanceThisFrame = math.length(p.Velocity * deltaTime);
                 float3 direction = math.normalize(p.Velocity);
 
-                
-                bool hitSomething = false;
+                bool hitBlocker = false;
+
                 foreach (var obj in Objects)
                 {
-                    if (obj.Intersect(p.Position, direction, distance, out float hitDist))
+                    if (obj.Intersect(p.Position, direction, distanceThisFrame, out float entry, out float exit))
                     {
-                        
-                        p.State = ParticleState.Absorbed;
-                       
-                        p.Position += direction * hitDist;
-                        hitSomething = true;
-                        break; 
+                        if (obj is Blocker)
+                        {
+                            
+                            p.State = ParticleState.Absorbed;
+                            p.Position += direction * entry;
+                            hitBlocker = true;
+                            break;
+                        }
+                        else if (obj is Attenuator attenuator)
+                        {
+                            
+                            float thickness = exit - entry;
+
+                          
+                            float absorption = math.exp(-attenuator.AttenuationCoeff * attenuator.Density * thickness);
+                            p.Energy *= absorption;
+
+                            
+                            if (p.Energy < 0.1f)
+                            {
+                                p.State = ParticleState.Absorbed;
+                                p.Position += direction * entry;
+                                hitBlocker = true;
+                                break;
+                            }
+                        }
                     }
                 }
 
                 
-                if (!hitSomething)
+                if (!hitBlocker)
                 {
                     p.Position += p.Velocity * deltaTime;
                 }

@@ -4,15 +4,14 @@ namespace Radiation.Core.Objects
 {
     public class Blocker : FieldObject
     {
-        public override bool Intersect(float3 rayOrigin, float3 rayDir, float maxDistance, out float hitDistance)
+        public override bool Intersect(float3 rayOrigin, float3 rayDir, float maxDistance, out float entryDistance, out float exitDistance)
         {
-            hitDistance = 0f;
+            entryDistance = 0f;
+            exitDistance = 0f;
 
-            
             float3 localOrigin = math.mul(math.inverse(Rotation), rayOrigin - Position);
             float3 localDir = math.mul(math.inverse(Rotation), rayDir);
 
-            
             float3 boxMin = -Size * 0.5f;
             float3 boxMax = Size * 0.5f;
 
@@ -25,10 +24,10 @@ namespace Radiation.Core.Objects
             float tNear = math.max(math.max(t1.x, t1.y), t1.z);
             float tFar = math.min(math.min(t2.x, t2.y), t2.z);
 
-            
             if (tNear <= tFar && tFar > 0 && tNear < maxDistance)
             {
-                hitDistance = math.max(0, tNear);
+                entryDistance = math.max(0, tNear);
+                exitDistance = entryDistance; 
                 return true;
             }
             return false;
