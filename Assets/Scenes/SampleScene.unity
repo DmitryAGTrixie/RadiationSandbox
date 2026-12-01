@@ -562,7 +562,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea0a5dd9a8062d147ae588c4a70a3f2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Type: 1
+  Type: 2
   Size: {x: 3, y: 3, z: 0.5}
   Density: 2.4
   AttenuationCoeff: 0.5

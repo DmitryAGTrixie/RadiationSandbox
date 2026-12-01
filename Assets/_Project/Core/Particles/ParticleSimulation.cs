@@ -29,7 +29,6 @@ namespace Radiation.Core.Particles
         {
             if (deltaTime <= 0f) return;
 
-            
             _emissionAccumulator += ParticlesPerSecond * deltaTime;
             int spawnCount = (int)_emissionAccumulator;
             if (spawnCount > 0)
@@ -39,7 +38,6 @@ namespace Radiation.Core.Particles
                     Particles.Add(_emitter.CreateParticle(ref _rng));
             }
 
-            
             for (int i = Particles.Count - 1; i >= 0; i--)
             {
                 Particle p = Particles[i];
@@ -65,11 +63,11 @@ namespace Radiation.Core.Particles
 
                 foreach (var obj in Objects)
                 {
+                    
                     if (obj.Intersect(p.Position, direction, distanceThisFrame, out float entry, out float exit))
                     {
                         if (obj is Blocker)
                         {
-                            
                             p.State = ParticleState.Absorbed;
                             p.Position += direction * entry;
                             hitBlocker = true;
@@ -77,14 +75,10 @@ namespace Radiation.Core.Particles
                         }
                         else if (obj is Attenuator attenuator)
                         {
-                            
                             float thickness = exit - entry;
-
-                          
                             float absorption = math.exp(-attenuator.AttenuationCoeff * attenuator.Density * thickness);
                             p.Energy *= absorption;
 
-                            
                             if (p.Energy < 0.1f)
                             {
                                 p.State = ParticleState.Absorbed;
@@ -93,10 +87,25 @@ namespace Radiation.Core.Particles
                                 break;
                             }
                         }
+                        else if (obj is Mirror mirror)
+                        {
+                            
+                            p.Position += direction * entry;
+
+                           
+                            float3 normal = new float3(0, 0, 1);
+
+                            
+                            p.Velocity = mirror.Reflect(direction, normal) * math.length(p.Velocity);
+
+                            
+                            p.Position += math.normalize(p.Velocity) * 0.01f;
+
+                            break; 
+                        }
                     }
                 }
 
-                
                 if (!hitBlocker)
                 {
                     p.Position += p.Velocity * deltaTime;
