@@ -4,9 +4,7 @@ namespace Radiation.Core.Objects
 {
     public class Magnet : FieldObject
     {
-        // Направление магнитного поля (например, от полюса к полюсу)
         public float3 MagneticField = new float3(0, 1, 0);
-        // Сила магнита
         public float Strength = 5f;
 
         public override bool Intersect(float3 rayOrigin, float3 rayDir, float maxDistance, out float entryDistance, out float exitDistance)

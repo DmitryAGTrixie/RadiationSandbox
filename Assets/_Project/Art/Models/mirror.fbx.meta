@@ -3,7 +3,12 @@ guid: db00a72bd90f5414389fe1e5a3cd497c
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: mirrorsurf
+    second: {fileID: 2100000, guid: 11c96a8d3d6e52d4bafd3530fb6acb28, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
