@@ -30,6 +30,7 @@ namespace Radiation.Core.Particles
         {
             if (deltaTime <= 0f) return;
 
+            
             _emissionAccumulator += ParticlesPerSecond * deltaTime;
             int spawnCount = (int)_emissionAccumulator;
             if (spawnCount > 0)
@@ -39,6 +40,7 @@ namespace Radiation.Core.Particles
                     Particles.Add(_emitter.CreateParticle(ref _rng));
             }
 
+            
             for (int i = Particles.Count - 1; i >= 0; i--)
             {
                 Particle p = Particles[i];
@@ -94,6 +96,13 @@ namespace Radiation.Core.Particles
                             p.Position += math.normalize(p.Velocity) * 0.01f;
                             break;
                         }
+                        else if (obj is SecondarySource secondary)
+                        {
+                            
+                            secondary.AccumulatedDose += p.Energy * deltaTime;
+
+                            
+                        }
                         else if (obj is Dosimeter dosimeter)
                         {
                             dosimeter.AccumulatedDose += p.Energy * deltaTime;
@@ -103,11 +112,17 @@ namespace Radiation.Core.Particles
                             float3 lorentzForce = math.cross(p.Velocity, magnet.MagneticField) * magnet.Strength;
                             p.Velocity += lorentzForce * deltaTime;
                         }
-                        else if (obj is Moderator moderator) 
+                        else if (obj is Moderator moderator)
                         {
-                            
                             float dragFactor = math.max(0f, 1f - moderator.Drag * deltaTime);
                             p.Velocity *= dragFactor;
+
+                            if (math.length(p.Velocity) < 0.1f)
+                            {
+                                p.State = ParticleState.Absorbed;
+                                hitBlocker = true;
+                                break;
+                            }
                         }
                     }
                 }
@@ -118,6 +133,41 @@ namespace Radiation.Core.Particles
                 }
 
                 Particles[i] = p;
+            }
+
+            
+            foreach (var obj in Objects)
+            {
+                if (obj is SecondarySource source)
+                {
+                    
+                    source.AccumulatedDose -= source.CooldownRate * deltaTime;
+                    if (source.AccumulatedDose < 0) source.AccumulatedDose = 0;
+
+                    
+                    if (source.IsEmitting)
+                    {
+                        float spawnAmount = source.EmissionRate * deltaTime;
+                        int count = (int)spawnAmount;
+                        
+                        if (_rng.NextFloat() < (spawnAmount - count)) count++;
+
+                        for (int k = 0; k < count; k++)
+                        {
+                            
+                            float3 randomDir = _rng.NextFloat3Direction();
+                            Particles.Add(new Particle
+                            {
+                                Position = source.Position,
+                                Velocity = randomDir * _rng.NextFloat(5f, 10f),
+                                Energy = 50f,
+                                Age = 0f,
+                                Lifetime = _rng.NextFloat(2f, 4f),
+                                State = ParticleState.Alive
+                            });
+                        }
+                    }
+                }
             }
         }
     }

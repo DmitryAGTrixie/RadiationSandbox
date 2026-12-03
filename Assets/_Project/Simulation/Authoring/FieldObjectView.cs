@@ -11,7 +11,8 @@ namespace Radiation.Simulation.Authoring
         Mirror,
         Dosimeter,
         Magnet,
-        Moderator
+        Moderator,
+        SecondarySource 
     }
 
     public class FieldObjectView : MonoBehaviour
@@ -27,7 +28,12 @@ namespace Radiation.Simulation.Authoring
         public float MagnetStrength = 5f;
 
         [Header("Настройки для Moderator (Газовой зоны)")]
-        public float Drag = 2f; // Сила торможения
+        public float Drag = 2f;
+
+        [Header("Настройки для SecondarySource (Графита)")]
+        public float Threshold = 100f;      
+        public float EmissionRate = 200f;   
+        public float CooldownRate = 10f;    
 
         public FieldObject CoreObject { get; private set; }
 
@@ -87,6 +93,14 @@ namespace Radiation.Simulation.Authoring
                 CoreObject = new Magnet { Size = new float3(worldSize.x, worldSize.y, worldSize.z), MagneticField = new float3(MagneticField.x, MagneticField.y, MagneticField.z), Strength = MagnetStrength };
             else if (Type == ObjectType.Moderator)
                 CoreObject = new Moderator { Size = new float3(worldSize.x, worldSize.y, worldSize.z), Drag = Drag };
+            else if (Type == ObjectType.SecondarySource)
+                CoreObject = new SecondarySource
+                {
+                    Size = new float3(worldSize.x, worldSize.y, worldSize.z),
+                    Threshold = Threshold,
+                    EmissionRate = EmissionRate,
+                    CooldownRate = CooldownRate
+                };
 
             Vector3 worldPos = transform.position + worldCenterOffset;
             CoreObject.Position = new float3(worldPos.x, worldPos.y, worldPos.z);
@@ -114,6 +128,7 @@ namespace Radiation.Simulation.Authoring
             if (Type == ObjectType.Dosimeter) gizmoColor = Color.yellow;
             if (Type == ObjectType.Magnet) gizmoColor = Color.magenta;
             if (Type == ObjectType.Moderator) gizmoColor = Color.cyan;
+            if (Type == ObjectType.SecondarySource) gizmoColor = new Color(1f, 0.5f, 0f); 
 
             Gizmos.color = new Color(gizmoColor.r, gizmoColor.g, gizmoColor.b, 0.3f);
             Gizmos.matrix = Matrix4x4.TRS(transform.TransformPoint(baseCenter), transform.rotation, transform.lossyScale);

@@ -1,6 +1,6 @@
 using UnityEngine;
 using Radiation.Core.Particles;
-using Radiation.Core.Objects; 
+using Radiation.Core.Objects;
 using Radiation.View;
 using Radiation.Simulation.Authoring;
 using Unity.Mathematics;
@@ -37,6 +37,17 @@ namespace Radiation.Simulation
                 if (fov != null && fov.CoreObject is Dosimeter dosimeter)
                 {
                     dv.Initialize(dosimeter);
+                }
+            }
+
+            
+            var secondaryViews = FindObjectsOfType<SecondarySourceView>();
+            foreach (var sv in secondaryViews)
+            {
+                var fov = sv.GetComponent<FieldObjectView>();
+                if (fov != null && fov.CoreObject is SecondarySource source)
+                {
+                    sv.Initialize(source);
                 }
             }
         }

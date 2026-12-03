@@ -259,6 +259,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -511,6 +514,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 1
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!65 &350076947
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -889,6 +895,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!65 &570239715
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -921,7 +930,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: c09ac087c8e10bf4ab9ad29e7bcfa493,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2
+      value: -6.06
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c09ac087c8e10bf4ab9ad29e7bcfa493,
         type: 3}
@@ -931,7 +940,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: c09ac087c8e10bf4ab9ad29e7bcfa493,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2
+      value: -7.65
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c09ac087c8e10bf4ab9ad29e7bcfa493,
         type: 3}
@@ -1014,6 +1023,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!114 &745472091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1177,6 +1189,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!65 &799007498
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1347,6 +1362,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!65 &979342865
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1504,6 +1522,9 @@ MonoBehaviour:
   MagneticField: {x: 1, y: 1, z: 0}
   MagnetStrength: 2
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!1 &1298039884
 GameObject:
   m_ObjectHideFlags: 0
@@ -1666,6 +1687,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!65 &1509216398
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1687,6 +1711,166 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6600001, y: 1.6600049, z: 0.08000004}
   m_Center: {x: 0.000000059604645, y: -0.0000005662441, z: 0}
+--- !u!1001 &1597899778
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.56
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -8.95
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 8388d2db10b156d40a766327b76dcfbf, type: 2}
+    - target: {fileID: 919132149155446097, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      propertyPath: m_Name
+      value: graphitesterzhen
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1597899781}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1597899780}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 23f30ea27e7588f46856a124ed87a91c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1597899782}
+  m_SourcePrefab: {fileID: 100100000, guid: 23f30ea27e7588f46856a124ed87a91c, type: 3}
+--- !u!1 &1597899779 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 23f30ea27e7588f46856a124ed87a91c,
+    type: 3}
+  m_PrefabInstance: {fileID: 1597899778}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1597899780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1597899779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea0a5dd9a8062d147ae588c4a70a3f2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Type: 6
+  Density: 2.4
+  AttenuationCoeff: 0.5
+  MagneticField: {x: 0, y: 1, z: 0}
+  MagnetStrength: 5
+  Drag: 2
+  Threshold: 100
+  EmissionRate: 500
+  CooldownRate: 20
+--- !u!65 &1597899781
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1597899779}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9960535, y: 5.083606, z: 2}
+  m_Center: {x: 0, y: 0.00000071525574, z: 0}
+--- !u!114 &1597899782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1597899779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed7caa830be948645b0cadea20d12689, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1723738201
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1975,6 +2159,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!1 &2036865294 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4eca1183a019b534ca936d88b36f8336,
@@ -1999,6 +2186,9 @@ MonoBehaviour:
   MagneticField: {x: 0, y: 1, z: 0}
   MagnetStrength: 5
   Drag: 2
+  Threshold: 100
+  EmissionRate: 200
+  CooldownRate: 10
 --- !u!65 &2036865299
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2040,3 +2230,4 @@ SceneRoots:
   - {fileID: 979342862}
   - {fileID: 1273811590}
   - {fileID: 350076944}
+  - {fileID: 1597899778}
