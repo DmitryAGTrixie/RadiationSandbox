@@ -89,20 +89,20 @@ namespace Radiation.Core.Particles
                         }
                         else if (obj is Mirror mirror)
                         {
-                            
                             p.Position += direction * entry;
-
-                            
                             p.Velocity = mirror.Reflect(direction, mirror.HitNormal) * math.length(p.Velocity);
-
-                            
                             p.Position += math.normalize(p.Velocity) * 0.01f;
-
                             break;
                         }
                         else if (obj is Dosimeter dosimeter)
                         {
                             dosimeter.AccumulatedDose += p.Energy * deltaTime;
+                        }
+                        else if (obj is Magnet magnet)
+                        {
+                            
+                            float3 lorentzForce = math.cross(p.Velocity, magnet.MagneticField) * magnet.Strength;
+                            p.Velocity += lorentzForce * deltaTime;
                         }
                     }
                 }

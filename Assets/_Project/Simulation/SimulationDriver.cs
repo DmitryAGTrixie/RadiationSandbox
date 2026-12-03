@@ -1,15 +1,16 @@
 using UnityEngine;
 using Radiation.Core.Particles;
+using Radiation.Core.Objects; 
 using Radiation.View;
 using Radiation.Simulation.Authoring;
-using Unity.Mathematics; 
+using Unity.Mathematics;
 
 namespace Radiation.Simulation
 {
     public class SimulationDriver : MonoBehaviour
     {
         public ParticleRenderer Renderer;
-        public Transform EmitterSpawnPoint; 
+        public Transform EmitterSpawnPoint;
 
         private ParticleSimulation _simulation;
         private float _logTimer;
@@ -21,16 +22,27 @@ namespace Radiation.Simulation
             if (Renderer != null)
                 Renderer.Initialize(_simulation);
 
+            
             var objectsOnScene = FindObjectsOfType<FieldObjectView>();
             foreach (var obj in objectsOnScene)
             {
                 _simulation.AddObject(obj.CoreObject);
             }
+
+            
+            var dosimeterViews = FindObjectsOfType<DosimeterView>();
+            foreach (var dv in dosimeterViews)
+            {
+                var fov = dv.GetComponent<FieldObjectView>();
+                if (fov != null && fov.CoreObject is Dosimeter dosimeter)
+                {
+                    dv.Initialize(dosimeter);
+                }
+            }
         }
 
         void Update()
         {
-            
             if (EmitterSpawnPoint != null)
             {
                 Vector3 p = EmitterSpawnPoint.position;

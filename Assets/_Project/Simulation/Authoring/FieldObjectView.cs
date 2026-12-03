@@ -8,46 +8,31 @@ namespace Radiation.Simulation.Authoring
     {
         Blocker,
         Attenuator,
-        Mirror      
+        Mirror,
+        Dosimeter,
+        Magnet
     }
 
     public class FieldObjectView : MonoBehaviour
     {
         public ObjectType Type = ObjectType.Blocker;
-        public Vector3 Size = new Vector3(1, 1, 1);
 
         [Header("Настройки для Attenuator (Бетона)")]
         public float Density = 2.4f;
         public float AttenuationCoeff = 0.5f;
 
+        [Header("Настройки для Magnet (Магнита)")]
+        public Vector3 MagneticField = new Vector3(0, 1, 0);
+        public float MagnetStrength = 5f;
+
         public FieldObject CoreObject { get; private set; }
 
         void Awake()
         {
-            if (Type == ObjectType.Blocker)
-            {
-                CoreObject = new Blocker { Size = new float3(Size.x, Size.y, Size.z) };
-            }
-            else if (Type == ObjectType.Attenuator)
-            {
-                CoreObject = new Attenuator
-                {
-                    Size = new float3(Size.x, Size.y, Size.z),
-                    Density = this.Density,
-                    AttenuationCoeff = this.AttenuationCoeff
-                };
-            }
-            else if (Type == ObjectType.Mirror)
-            {
-                CoreObject = new Mirror { Size = new float3(Size.x, Size.y, Size.z) };
-            }
-
-            SyncTransform();
+            SyncMathObject();
         }
 
-        void Update() => SyncTransform();
-
-        private void SyncTransform()
+        void Update()
         {
             if (CoreObject == null) return;
             Vector3 pos = transform.position;
@@ -56,21 +41,85 @@ namespace Radiation.Simulation.Authoring
             CoreObject.Rotation = new quaternion(rot.x, rot.y, rot.z, rot.w);
         }
 
+        private void SyncMathObject()
+        {
+            
+            Vector3 baseSize = Vector3.one;
+            Vector3 baseCenter = Vector3.zero;
+
+            BoxCollider col = GetComponent<BoxCollider>();
+            if (col != null)
+            {
+                baseSize = col.size;
+                baseCenter = col.center;
+            }
+            else
+            {
+                MeshFilter mf = GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null)
+                {
+                    baseSize = mf.sharedMesh.bounds.size;
+                    baseCenter = mf.sharedMesh.bounds.center;
+                }
+            }
+
+           
+            Vector3 scale = transform.lossyScale;
+            Vector3 worldSize = new Vector3(
+                baseSize.x * Mathf.Abs(scale.x),
+                baseSize.y * Mathf.Abs(scale.y),
+                baseSize.z * Mathf.Abs(scale.z)
+            );
+
+            Vector3 worldCenterOffset = transform.rotation * Vector3.Scale(baseCenter, scale);
+
+            
+            if (Type == ObjectType.Blocker)
+                CoreObject = new Blocker { Size = new float3(worldSize.x, worldSize.y, worldSize.z) };
+            else if (Type == ObjectType.Attenuator)
+                CoreObject = new Attenuator { Size = new float3(worldSize.x, worldSize.y, worldSize.z), Density = Density, AttenuationCoeff = AttenuationCoeff };
+            else if (Type == ObjectType.Mirror)
+                CoreObject = new Mirror { Size = new float3(worldSize.x, worldSize.y, worldSize.z) };
+            else if (Type == ObjectType.Dosimeter)
+                CoreObject = new Dosimeter { Size = new float3(worldSize.x, worldSize.y, worldSize.z) };
+            else if (Type == ObjectType.Magnet)
+                CoreObject = new Magnet { Size = new float3(worldSize.x, worldSize.y, worldSize.z), MagneticField = new float3(MagneticField.x, MagneticField.y, MagneticField.z), Strength = MagnetStrength };
+
+            Vector3 worldPos = transform.position + worldCenterOffset;
+            CoreObject.Position = new float3(worldPos.x, worldPos.y, worldPos.z);
+        }
+
         private void OnDrawGizmos()
         {
             
+            BoxCollider col = GetComponent<BoxCollider>();
+            Vector3 baseSize = col != null ? col.size : Vector3.one;
+            Vector3 baseCenter = col != null ? col.center : Vector3.zero;
+
+            if (col == null)
+            {
+                MeshFilter mf = GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null)
+                {
+                    baseSize = mf.sharedMesh.bounds.size;
+                    baseCenter = mf.sharedMesh.bounds.center;
+                }
+            }
+
             Color gizmoColor = Color.red;
             if (Type == ObjectType.Attenuator) gizmoColor = Color.blue;
             if (Type == ObjectType.Mirror) gizmoColor = Color.green;
-
-            Vector3 gizmoSize = Size * 1.01f;
+            if (Type == ObjectType.Dosimeter) gizmoColor = Color.yellow;
+            if (Type == ObjectType.Magnet) gizmoColor = Color.magenta;
 
             Gizmos.color = new Color(gizmoColor.r, gizmoColor.g, gizmoColor.b, 0.3f);
-            Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
-            Gizmos.DrawWireCube(Vector3.zero, gizmoSize);
+
+            
+            Gizmos.matrix = Matrix4x4.TRS(transform.TransformPoint(baseCenter), transform.rotation, transform.lossyScale);
+            Gizmos.DrawWireCube(Vector3.zero, baseSize * 1.01f);
 
             Gizmos.color = new Color(gizmoColor.r, gizmoColor.g, gizmoColor.b, 0.1f);
-            Gizmos.DrawCube(Vector3.zero, gizmoSize);
+            Gizmos.DrawCube(Vector3.zero, baseSize * 1.01f);
         }
     }
 }
