@@ -100,9 +100,14 @@ namespace Radiation.Core.Particles
                         }
                         else if (obj is Magnet magnet)
                         {
-                            
                             float3 lorentzForce = math.cross(p.Velocity, magnet.MagneticField) * magnet.Strength;
                             p.Velocity += lorentzForce * deltaTime;
+                        }
+                        else if (obj is Moderator moderator) 
+                        {
+                            
+                            float dragFactor = math.max(0f, 1f - moderator.Drag * deltaTime);
+                            p.Velocity *= dragFactor;
                         }
                     }
                 }
