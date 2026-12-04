@@ -14,7 +14,7 @@ namespace Radiation.Core.Particles
         private Random _rng;
         private float _emissionAccumulator;
 
-        public float ParticlesPerSecond = 1000f;
+        public float ParticlesPerSecond = 500f;
 
         public ParticleSimulation(uint seed)
         {
@@ -24,13 +24,22 @@ namespace Radiation.Core.Particles
 
         public void SetEmitter(Emitter emitter) => _emitter = emitter;
         public void SetEmitterPosition(float3 position) => _emitter.Position = position;
+        public void SetEmitterMode(EmissionMode mode) => _emitter.Mode = mode;
+        public void SetEmitterDirection(float3 direction) => _emitter.Direction = direction;
+
         public void AddObject(FieldObject obj) => Objects.Add(obj);
+
+        private void RemoveParticleFast(int index)
+        {
+            int lastIndex = Particles.Count - 1;
+            Particles[index] = Particles[lastIndex];
+            Particles.RemoveAt(lastIndex);
+        }
 
         public void Tick(float deltaTime)
         {
             if (deltaTime <= 0f) return;
 
-            
             _emissionAccumulator += ParticlesPerSecond * deltaTime;
             int spawnCount = (int)_emissionAccumulator;
             if (spawnCount > 0)
@@ -40,22 +49,20 @@ namespace Radiation.Core.Particles
                     Particles.Add(_emitter.CreateParticle(ref _rng));
             }
 
-            
             for (int i = Particles.Count - 1; i >= 0; i--)
             {
                 Particle p = Particles[i];
 
                 if (p.State != ParticleState.Alive)
                 {
-                    Particles.RemoveAt(i);
+                    RemoveParticleFast(i);
                     continue;
                 }
 
                 p.Age += deltaTime;
                 if (p.Age >= p.Lifetime)
                 {
-                    p.State = ParticleState.Decayed;
-                    Particles[i] = p;
+                    RemoveParticleFast(i);
                     continue;
                 }
 
@@ -70,8 +77,7 @@ namespace Radiation.Core.Particles
                     {
                         if (obj is Blocker)
                         {
-                            p.State = ParticleState.Absorbed;
-                            p.Position += direction * entry;
+                            RemoveParticleFast(i);
                             hitBlocker = true;
                             break;
                         }
@@ -81,10 +87,12 @@ namespace Radiation.Core.Particles
                             float absorption = math.exp(-attenuator.AttenuationCoeff * attenuator.Density * thickness);
                             p.Energy *= absorption;
 
+                            
+                            p.Velocity *= absorption;
+
                             if (p.Energy < 0.1f)
                             {
-                                p.State = ParticleState.Absorbed;
-                                p.Position += direction * entry;
+                                RemoveParticleFast(i);
                                 hitBlocker = true;
                                 break;
                             }
@@ -98,10 +106,7 @@ namespace Radiation.Core.Particles
                         }
                         else if (obj is SecondarySource secondary)
                         {
-                            
                             secondary.AccumulatedDose += p.Energy * deltaTime;
-
-                            
                         }
                         else if (obj is Dosimeter dosimeter)
                         {
@@ -119,7 +124,7 @@ namespace Radiation.Core.Particles
 
                             if (math.length(p.Velocity) < 0.1f)
                             {
-                                p.State = ParticleState.Absorbed;
+                                RemoveParticleFast(i);
                                 hitBlocker = true;
                                 break;
                             }
@@ -127,34 +132,27 @@ namespace Radiation.Core.Particles
                     }
                 }
 
-                if (!hitBlocker)
-                {
-                    p.Position += p.Velocity * deltaTime;
-                }
+                if (hitBlocker) continue;
 
+                p.Position += p.Velocity * deltaTime;
                 Particles[i] = p;
             }
 
-            
             foreach (var obj in Objects)
             {
                 if (obj is SecondarySource source)
                 {
-                    
                     source.AccumulatedDose -= source.CooldownRate * deltaTime;
                     if (source.AccumulatedDose < 0) source.AccumulatedDose = 0;
 
-                    
                     if (source.IsEmitting)
                     {
                         float spawnAmount = source.EmissionRate * deltaTime;
                         int count = (int)spawnAmount;
-                        
                         if (_rng.NextFloat() < (spawnAmount - count)) count++;
 
                         for (int k = 0; k < count; k++)
                         {
-                            
                             float3 randomDir = _rng.NextFloat3Direction();
                             Particles.Add(new Particle
                             {
