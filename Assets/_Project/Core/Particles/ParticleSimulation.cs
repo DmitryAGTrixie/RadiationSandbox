@@ -26,6 +26,7 @@ namespace Radiation.Core.Particles
         public void SetEmitterPosition(float3 position) => _emitter.Position = position;
         public void SetEmitterMode(EmissionMode mode) => _emitter.Mode = mode;
         public void SetEmitterDirection(float3 direction) => _emitter.Direction = direction;
+        public void SetEmitterRate(float rate) => ParticlesPerSecond = rate;
 
         public void AddObject(FieldObject obj) => Objects.Add(obj);
 
@@ -66,13 +67,24 @@ namespace Radiation.Core.Particles
                     continue;
                 }
 
+                float currentSpeed = math.length(p.Velocity);
+                if (currentSpeed > 50f) p.Velocity = math.normalize(p.Velocity) * 50f;
+
                 float distanceThisFrame = math.length(p.Velocity * deltaTime);
                 float3 direction = math.normalize(p.Velocity);
+
+                if (math.any(math.isnan(direction)) || currentSpeed < 0.001f)
+                {
+                    RemoveParticleFast(i);
+                    continue;
+                }
 
                 bool hitBlocker = false;
 
                 foreach (var obj in Objects)
                 {
+                    if (obj.Size.x < 0.01f || obj.Size.y < 0.01f || obj.Size.z < 0.01f) continue;
+
                     if (obj.Intersect(p.Position, direction, distanceThisFrame, out float entry, out float exit))
                     {
                         if (obj is Blocker)
@@ -86,8 +98,6 @@ namespace Radiation.Core.Particles
                             float thickness = exit - entry;
                             float absorption = math.exp(-attenuator.AttenuationCoeff * attenuator.Density * thickness);
                             p.Energy *= absorption;
-
-                            
                             p.Velocity *= absorption;
 
                             if (p.Energy < 0.1f)
@@ -106,7 +116,11 @@ namespace Radiation.Core.Particles
                         }
                         else if (obj is SecondarySource secondary)
                         {
-                            secondary.AccumulatedDose += p.Energy * deltaTime;
+                            
+                            if (!p.IsSecondary)
+                            {
+                                secondary.AccumulatedDose += p.Energy * deltaTime;
+                            }
                         }
                         else if (obj is Dosimeter dosimeter)
                         {
@@ -135,6 +149,13 @@ namespace Radiation.Core.Particles
                 if (hitBlocker) continue;
 
                 p.Position += p.Velocity * deltaTime;
+
+                if (math.any(math.isnan(p.Position)))
+                {
+                    RemoveParticleFast(i);
+                    continue;
+                }
+
                 Particles[i] = p;
             }
 
@@ -156,12 +177,14 @@ namespace Radiation.Core.Particles
                             float3 randomDir = _rng.NextFloat3Direction();
                             Particles.Add(new Particle
                             {
-                                Position = source.Position,
+                                
+                                Position = source.Position + randomDir * 0.2f,
                                 Velocity = randomDir * _rng.NextFloat(5f, 10f),
                                 Energy = 50f,
                                 Age = 0f,
                                 Lifetime = _rng.NextFloat(2f, 4f),
-                                State = ParticleState.Alive
+                                State = ParticleState.Alive,
+                                IsSecondary = true 
                             });
                         }
                     }
